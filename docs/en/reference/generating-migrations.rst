@@ -159,10 +159,10 @@ Diffing Without the ORM
 -----------------------
 
 Internally the diff command generates a ``Doctrine\DBAL\Schema\Schema`` object from your entities metadata using an
-implementation of ``Doctrine\Migrations\Provider\SchemaProviderInterface``. To use the Schema representation
+implementation of ``Doctrine\Migrations\Provider\SchemaProvider``. To use the Schema representation
 directly, without the ORM, you must implement this interface yourself.
 
-The ``SchemaProviderInterface`` only has one method named ``createSchema``. This should return a ``Doctrine\DBAL\Schema\Schema``
+The ``SchemaProvider`` interface only has one method named ``createSchema``. This should return a ``Doctrine\DBAL\Schema\Schema``
 instance that represents the state to which you'd like to migrate your database.
 
 .. code-block:: php
@@ -170,11 +170,11 @@ instance that represents the state to which you'd like to migrate your database.
     <?php
 
     use Doctrine\DBAL\Schema\Schema;
-    use Doctrine\Migrations\Provider\SchemaProviderInterface;
+    use Doctrine\Migrations\Provider\SchemaProvider;
 
-    final class CustomSchemaProvider implements SchemaProviderInterface
+    final class CustomSchemaProvider implements SchemaProvider
     {
-        public function createSchema()
+        public function createSchema(): Schema
         {
             $schema = new Schema();
 
@@ -223,7 +223,7 @@ It simply takes a schema object to its constructor and returns it from ``createS
 
 By default the Doctrine Migrations command line tool will only add the diff command if the ORM is present.
 Without the ORM, you'll have to add the diff command to your console application manually and set your
-custom schema provider to the dependency factory, which will be passed to the the diff command's constructor.
+custom schema provider to the dependency factory, which will be passed to the diff command's constructor.
 Take a look at the :ref:`Custom Integration <custom-integration>` chapter for information on how to setup a
 custom console application.
 
@@ -231,20 +231,21 @@ custom console application.
 
     <?php
 
+    use Doctrine\Migrations\Provider\SchemaProvider;
     use Doctrine\Migrations\Tools\Console\Command\DiffCommand;
 
     $schemaProvider = new CustomSchemaProvider();
     $dependencyFactory->setDefinition(SchemaProvider::class, static fn () => $schemaProvider);
 
-    /** @var Symfony\Component\Console\Application */
-    $cli->add(new DiffCommand($dependencyFactory);
+    /** @var Symfony\Component\Console\Application $cli */
+    $cli->addCommands([new DiffCommand($dependencyFactory)]);
 
     // ...
 
     $cli->run();
 
 With the custom provider in place the ``diff`` command will compare the current database schema to the one provided by
-the ``SchemaProviderInterface`` implementation. If there is a mismatch, the differences will be included in the
+the ``SchemaProvider`` implementation. If there is a mismatch, the differences will be included in the
 generated migration just like the ORM examples above.
 
 Formatted SQL

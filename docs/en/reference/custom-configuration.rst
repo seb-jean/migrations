@@ -32,7 +32,7 @@ Once you have your custom integration setup, you can modify it to look like the 
 
     $connection = DriverManager::getConnection($dbParams);
 
-    $configuration = new Configuration($connection);
+    $configuration = new Configuration();
 
     $configuration->addMigrationsDirectory('MyProject\Migrations', '/data/doctrine/migrations-docs-example/lib/MyProject/Migrations');
     $configuration->setAllOrNothing(true);
@@ -84,10 +84,11 @@ It is possible to use multiple entity managers or connections, this is a way to 
 
     use Doctrine\DBAL\DriverManager;
     use Doctrine\Migrations\Configuration\Configuration;
-    use Doctrine\Migrations\Configuration\Configuration\ExistingConfiguration;
     use Doctrine\Migrations\Configuration\Connection\ConnectionRegistryConnection;
+    use Doctrine\Migrations\Configuration\Migration\ExistingConfiguration;
     use Doctrine\Migrations\DependencyFactory;
     use Doctrine\Migrations\Tools\Console\Command;
+    use Doctrine\Persistence\AbstractManagerRegistry;
     use Symfony\Component\Console\Application;
 
     $connection1 = DriverManager::getConnection([...]);
@@ -98,13 +99,13 @@ It is possible to use multiple entity managers or connections, this is a way to 
         ['foo' => $connection1, 'bar' => $connection2],
         [], // entity managers
         'foo', // default connection
-        null, // default entity manager
+        'default', // default entity manager
         'Doctrine\Persistence\Proxy' // proxy class
     ) extends AbstractManagerRegistry {
         // implement abstract methods here
     };
 
-    $configuration = new Configuration($connection);
+    $configuration = new Configuration();
     $configuration->addMigrationsDirectory('MyProject\Migrations', 'some path');
     $configurationLoader = new ExistingConfiguration($configuration);
 
